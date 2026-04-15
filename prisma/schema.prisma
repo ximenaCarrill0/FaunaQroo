@@ -1,0 +1,55 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+  
+}
+
+// TABLA PARA LOS USUARIOS
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("users")
+}
+
+// TABLA PARA EL CATÁLOGO ESPECIES
+model Species {
+  id             Int        @id @default(autoincrement())
+  commonName     String     @map("common_name")
+  scientificName String     @map("scientific_name")
+  group          String     // Ej: Mamífero, Ave, Reptil
+  imageUrl       String?    @map("image_url")
+  createdAt      DateTime   @default(now()) @map("created_at")
+  
+  // Relación 1-N: Una especie puede tener muchos avistamientos
+  sightings      Sighting[]
+
+  @@map("species")
+}
+
+// TABLA PARA EL REGISTRO DE AVISTAMIENTOS DE FAUNA
+model Sighting {
+  id         Int      @id @default(autoincrement())
+  quantity   Int      @default(1)
+  latitude   Float
+  longitude  Float
+  observedAt DateTime @default(now()) @map("observed_at")
+  status     String   @default("vivo") // vivo, herido, muerto
+  notes      String?  @db.Text
+  photoPath  String?  @map("photo_path")
+
+  // Relación con Especies
+  species    Species  @relation(fields: [speciesId], references: [id])
+  speciesId  Int      @map("species_id")
+
+  @@map("sightings")
+}
